@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entrevista Inicial</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #f8f9fb; font-family: system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useRef } = React;
+
+    const SECTIONS = [
+      { title: "DESARROLLO DE QUEJAS Y PROBLEMAS", questions: [
+        { id: "dq1", label: "1. Describa sus principales quejas y/o problemas." },
+        { id: "dq2", label: "2. Ejemplo reciente: ¿qué sucedió, qué sintió, pensó, hizo?" },
+        { id: "dq3", label: "3. ¿En qué circunstancias surgen o no surgen sus quejas/problemas?" },
+        { id: "dq4", label: "4. ¿En qué medida le causan angustia y discapacidad? (0–10)" },
+        { id: "dq5", label: "5. ¿En qué medida desea ser tratado? (0–10)" },
+        { id: "dq6", label: "6. ¿Cuándo notó por primera vez estas quejas/problemas?" },
+        { id: "dq7", label: "7. ¿Cómo se desarrollaron desde ese momento hasta ahora?" },
+        { id: "dq7a", label: "7a. ¿Cuándo y por qué han aumentado?" },
+        { id: "dq7b", label: "7b. ¿Cuándo y por qué han disminuido?" },
+        { id: "dq8", label: "8. ¿Qué emociones provocó el inicio?" },
+        { id: "dq9", label: "9. ¿Qué emociones provoca actualmente?" },
+        { id: "dq10", label: "10. ¿Cuáles son las razones por las que surgieron estos problemas?" },
+        { id: "dq11", label: "11. ¿Por qué buscó ayuda en este momento específico?" },
+      ]},
+      { title: "AYUDA PREVIA Y ACTUAL", questions: [
+        { id: "ap1", label: "1. ¿Cómo ha intentado manejar sus quejas/problemas?" },
+        { id: "ap1a", label: "1a. ¿Qué intentos de afrontamiento han ayudado?" },
+        { id: "ap1b", label: "1b. ¿Qué intentos no han ayudado?" },
+        { id: "ap2", label: "2. ¿Está recibiendo actualmente otro tratamiento especializado?" },
+        { id: "ap3", label: "3. ¿Ha recibido tratamiento anteriormente? ¿Dónde, cuándo, resultados?" },
+        { id: "ap4", label: "4. ¿Qué aprendió en tratamientos previos que aún le sea útil?" },
+        { id: "ap5", label: "5. ¿Qué herramientas no le han gustado o no le han resultado útiles?" },
+      ]},
+      { title: "SITUACIÓN DE VIDA ACTUAL", questions: [
+        { id: "sv1", label: "1. ¿Cómo funciona actualmente en su vida diaria?" },
+        { id: "sv2", label: "2. ¿Cómo son sus condiciones de vivienda? ¿Vive solo o acompañado?" },
+        { id: "sv3", label: "3. ¿Cómo es su situación laboral/estudios?" },
+        { id: "sv3a", label: "3a. ¿Su trabajo/estudios es desafiante y satisfactorio?" },
+        { id: "sv3b", label: "3b. ¿Tiene conflictos en el trabajo/estudios?" },
+        { id: "sv4", label: "4. ¿Cómo es su situación social?" },
+        { id: "sv4a", label: "4a. ¿Tiene amigos con quienes compartir sentimientos profundos?" },
+        { id: "sv4b", label: "4b. ¿Tiene amigos/familiares que lo apoyen?" },
+        { id: "sv4c", label: "4c. ¿Qué relaciones le brindan alegría y cuáles tristeza?" },
+        { id: "sv4d", label: "4d. ¿Está satisfecho con sus contactos sociales?" },
+        { id: "sv5", label: "5. ¿Qué pasatiempos y actividades recreativas realiza?" },
+        { id: "sv6", label: "6. ¿Enfrenta problemas legales o financieros?" },
+        { id: "sv7", label: "7. ¿En qué áreas funciona bien?" },
+        { id: "sv8", label: "8. Fuentes de estrés y relajación recientes." },
+        { id: "sv9", label: "9. ¿Es activo religiosamente? ¿Qué religión?" },
+      ]},
+      { title: "INFORMACIÓN SOBRE LA SALUD FÍSICA", questions: [
+        { id: "sf1", label: "1. ¿Recibe actualmente tratamiento médico?" },
+        { id: "sf2", label: "2. ¿Ha recibido tratamiento médico anteriormente?" },
+        { id: "sf3", label: "3. ¿Hay actividades que no puede realizar por salud?" },
+        { id: "sf4", label: "4. ¿Cómo es su calidad de sueño?" },
+        { id: "sf5", label: "5. ¿Cómo es su alimentación? ¿Ha perdido/ganado peso?" },
+      ]},
+      { title: "MEDICACIÓN Y USO DE SUSTANCIAS", questions: [
+        { id: "ms1", label: "1. ¿Toma medicamentos? ¿Cuáles, dosis, para qué?" },
+        { id: "ms2", label: "2. ¿Consume alcohol? ¿Frecuencia y cantidad?" },
+        { id: "ms3", label: "3. ¿Fuma? ¿Cuántos cigarrillos al día?" },
+        { id: "ms4", label: "4. ¿Consume drogas? ¿Cuáles, cuándo?" },
+        { id: "ms5", label: "5. ¿Tiene otros hábitos o dependencias?" },
+      ]},
+    ];
+
+    const ALL_QUESTIONS = SECTIONS.flatMap(s => s.questions.map(q => ({ ...q, section: s.title })));
+
+    function App() {
+      const [codigo, setCodigo] = useState("");
+      const [fecha, setFecha] = useState("");
+      const [imageFile, setImageFile] = useState(null);
+      const [imagePreview, setImagePreview] = useState(null);
+      const [loading, setLoading] = useState(false);
+      const [loadingMsg, setLoadingMsg] = useState("");
+      const [suggestions, setSuggestions] = useState([]);
+      const [answers, setAnswers] = useState({});
+      const [expandedSections, setExpandedSections] = useState({ [SECTIONS[0].title]: true });
+      const [showExport, setShowExport] = useState(false);
+      const [apiKey, setApiKey] = useState("");
+      const fileRef = useRef();
+      const exportRef = useRef();
+
+      const handleImage = (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        setImageFile(f);
+        const reader = new FileReader();
+        reader.onload = ev => setImagePreview(ev.target.result);
+        reader.readAsDataURL(f);
+        setSuggestions([]);
+      };
+
+      const processImage = async () => {
+        if (!imageFile) return;
+        if (!apiKey.trim()) { alert("Introduce tu API key de Anthropic para usar la transcripción."); return; }
+        setLoading(true);
+        setSuggestions([]);
+        try {
+          setLoadingMsg("Transcribiendo la imagen…");
+          const base64 = await new Promise((res, rej) => {
+            const r = new FileReader();
+            r.onload = () => res(r.result.split(",")[1]);
+            r.onerror = rej;
+            r.readAsDataURL(imageFile);
+          });
+          const transcribeResp = await fetch("https://api.anthropic.com/v1/messages", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+            body: JSON.stringify({
+              model: "claude-sonnet-4-20250514",
+              max_tokens: 1000,
+              messages: [{ role: "user", content: [
+                { type: "image", source: { type: "base64", media_type: imageFile.type, data: base64 } },
+                { type: "text", text: "Transcribe exactamente el texto escrito a mano en esta imagen. Devuelve solo el texto transcrito, sin comentarios adicionales." }
+              ]}]
+            })
+          });
+          const transcribeData = await transcribeResp.json();
+          const transcription = transcribeData.content?.map(b => b.text || "").join("\n") || "";
+
+          setLoadingMsg("Analizando y asignando fragmentos…");
+          const questionList = ALL_QUESTIONS.map(q => `${q.id}: ${q.label}`).join("\n");
+          const assignResp = await fetch("https://api.anthropic.com/v1/messages", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+            body: JSON.stringify({
+              model: "claude-sonnet-4-20250514",
+              max_tokens: 1000,
+              messages: [{ role: "user", content: `Eres un asistente que ayuda a clasificar notas de entrevistas clínicas.\n\nTexto transcrito:\n"""\n${transcription}\n"""\n\nPreguntas del guión:\n${questionList}\n\nDivide el texto en fragmentos y asigna cada uno a la pregunta más adecuada.\nResponde SOLO con un array JSON válido, sin texto adicional:\n[{"fragment": "texto", "questionId": "id", "questionLabel": "etiqueta"}]` }]
+            })
+          });
+          const assignData = await assignResp.json();
+          const raw = assignData.content?.map(b => b.text || "").join("") || "[]";
+          const parsed = JSON.parse(raw.replace(/```json|```/g, "").trim());
+          setSuggestions(parsed);
+        } catch (err) {
+          alert("Error: " + err.message);
+        }
+        setLoading(false);
+        setLoadingMsg("");
+      };
+
+      const confirmSuggestion = (idx) => {
+        const s = suggestions[idx];
+        setAnswers(prev => ({ ...prev, [s.questionId]: (prev[s.questionId] ? prev[s.questionId] + "\n\n" : "") + s.fragment.trim() }));
+        setSuggestions(prev => prev.filter((_, i) => i !== idx));
+      };
+
+      const confirmAll = () => {
+        const na = { ...answers };
+        suggestions.forEach(s => { na[s.questionId] = (na[s.questionId] ? na[s.questionId] + "\n\n" : "") + s.fragment.trim(); });
+        setAnswers(na);
+        setSuggestions([]);
+        setImageFile(null);
+        setImagePreview(null);
+      };
+
+      const updateSuggestion = (idx, field, val) => setSuggestions(prev => prev.map((s, i) => i === idx ? { ...s, [field]: val } : s));
+      const toggleSection = (title) => setExpandedSections(prev => ({ ...prev, [title]: !prev[title] }));
+
+      const buildText = () => {
+        let out = `ENTREVISTA INICIAL\nCódigo: ${codigo}\nFecha: ${fecha}\n\n`;
+        SECTIONS.forEach(s => {
+          out += `${s.title}\n${"─".repeat(40)}\n`;
+          s.questions.forEach(q => { out += `${q.label}\n${answers[q.id]?.trim() || ""}\n\n`; });
+        });
+        return out;
+      };
+
+      const buildHTML = () => {
+        let out = `<div style="line-height:1.5;font-family:Arial,sans-serif;font-size:12pt">`;
+        out += `<h2 style="margin-bottom:4px">ENTREVISTA INICIAL</h2>`;
+        out += `<p style="margin:0 0 16px">Código: ${codigo} &nbsp;&nbsp; Fecha: ${fecha}</p>`;
+        SECTIONS.forEach(s => {
+          out += `<h3 style="margin:24px 0 8px;border-bottom:1px solid #ccc;padding-bottom:4px">${s.title}</h3>`;
+          s.questions.forEach(q => {
+            out += `<p style="margin:0 0 2px"><strong>${q.label}</strong></p>`;
+            out += `<p style="margin:0 0 20px">${answers[q.id]?.trim() || "&nbsp;"}</p>`;
+          });
+        });
+        out += `</div>`;
+        return out;
+      };
+
+      const filledCount = Object.values(answers).filter(v => v?.trim()).length;
+
+      return (
+        <div style={{ maxWidth: 960, margin: "0 auto", padding: "20px 16px", minHeight: "100vh" }}>
+          <div style={{ background: "#1e3a5f", color: "white", borderRadius: 12, padding: "18px 24px", marginBottom: 16 }}>
+            <h1 style={{ margin: 0, fontSize: 19, fontWeight: 700 }}>📋 Entrevista Inicial</h1>
+            <p style={{ margin: "3px 0 0", opacity: 0.7, fontSize: 12 }}>Integrador inteligente de notas manuscritas</p>
+          </div>
+
+          <div style={{ background: "#fff8e1", border: "1px solid #ffe082", borderRadius: 10, padding: 12, marginBottom: 14 }}>
+            <label style={{ fontSize: 12, color: "#666", display: "block", marginBottom: 4 }}>🔑 API Key de Anthropic (necesaria para transcribir)</label>
+            <input type="password" value={apiKey} onChange={e => setApiKey(e.target.value)} placeholder="sk-ant-..." style={{ width: "100%", padding: "7px 10px", border: "1px solid #ddd", borderRadius: 6, fontSize: 13 }} />
+            <p style={{ fontSize: 11, color: "#999", marginTop: 4 }}>Tu clave no se guarda ni se envía a ningún otro sitio. Solo se usa para llamar a la API de Anthropic.</p>
+          </div>
+
+          <div style={{ background: "white", borderRadius: 10, padding: 14, marginBottom: 14, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
+            <div style={{ flex: 1, minWidth: 140 }}>
+              <label style={{ fontSize: 11, color: "#666", display: "block", marginBottom: 3 }}>Código</label>
+              <input value={codigo} onChange={e => setCodigo(e.target.value)} placeholder="Ej: ENT-001" style={{ width: "100%", padding: "7px 10px", border: "1px solid #ddd", borderRadius: 6, fontSize: 13 }} />
+            </div>
+            <div style={{ flex: 1, minWidth: 140 }}>
+              <label style={{ fontSize: 11, color: "#666", display: "block", marginBottom: 3 }}>Fecha</label>
+              <input type="date" value={fecha} onChange={e => setFecha(e.target.value)} style={{ width: "100%", padding: "7px 10px", border: "1px solid #ddd", borderRadius: 6, fontSize: 13 }} />
+            </div>
+            <span style={{ background: "#e8f4e8", color: "#2d7a2d", padding: "7px 12px", borderRadius: 6, fontSize: 12, fontWeight: 600 }}>{filledCount}/{ALL_QUESTIONS.length} preguntas completadas</span>
+          </div>
+
+          <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
+            <div style={{ flex: "0 0 290px", minWidth: 250 }}>
+              <div style={{ background: "white", borderRadius: 10, padding: 14, marginBottom: 14 }}>
+                <h3 style={{ margin: "0 0 10px", fontSize: 14, color: "#1e3a5f" }}>📸 Subir nota manuscrita</h3>
+                <div onClick={() => fileRef.current.click()} style={{ border: "2px dashed #b0c4de", borderRadius: 8, padding: 16, textAlign: "center", cursor: "pointer", background: "#f4f8ff", marginBottom: 10 }}>
+                  {imagePreview ? <img src={imagePreview} alt="nota" style={{ maxWidth: "100%", maxHeight: 160, borderRadius: 6 }} />
+                    : <div style={{ color: "#5a7fa8", fontSize: 12 }}>Haz clic para subir una foto<br /><span style={{ fontSize: 10, opacity: 0.7 }}>JPG, PNG, WEBP</span></div>}
+                </div>
+                <input ref={fileRef} type="file" accept="image/*" onChange={handleImage} style={{ display: "none" }} />
+                <button onClick={processImage} disabled={!imageFile || loading}
+                  style={{ width: "100%", padding: 9, background: loading ? "#aaa" : "#1e3a5f", color: "white", border: "none", borderRadius: 7, fontSize: 13, cursor: imageFile && !loading ? "pointer" : "not-allowed", fontWeight: 600 }}>
+                  {loading ? `⏳ ${loadingMsg}` : "✨ Transcribir y asignar con IA"}
+                </button>
+              </div>
+
+              {suggestions.length > 0 && (
+                <div style={{ background: "white", borderRadius: 10, padding: 14 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                    <h3 style={{ margin: 0, fontSize: 14, color: "#1e3a5f" }}>🤖 Sugerencias IA</h3>
+                    <button onClick={confirmAll} style={{ padding: "6px 10px", background: "#2d7a2d", color: "white", border: "none", borderRadius: 6, fontSize: 11, cursor: "pointer", fontWeight: 600 }}>✅ Confirmar todas</button>
+                  </div>
+                  {suggestions.map((s, idx) => (
+                    <div key={idx} style={{ border: "1px solid #e0eaf5", borderRadius: 8, padding: 10, marginBottom: 10, background: "#f9fbff" }}>
+                      <textarea value={s.fragment} onChange={e => updateSuggestion(idx, "fragment", e.target.value)} rows={3}
+                        style={{ width: "100%", padding: "6px 8px", border: "1px solid #ddd", borderRadius: 5, fontSize: 12, resize: "vertical", marginBottom: 6 }} />
+                      <select value={s.questionId} onChange={e => { const q = ALL_QUESTIONS.find(q => q.id === e.target.value); updateSuggestion(idx, "questionId", e.target.value); updateSuggestion(idx, "questionLabel", q?.label || ""); }}
+                        style={{ width: "100%", padding: "6px 8px", border: "1px solid #ddd", borderRadius: 5, fontSize: 11, marginBottom: 8 }}>
+                        {SECTIONS.map(sec => (
+                          <optgroup key={sec.title} label={sec.title}>
+                            {sec.questions.map(q => <option key={q.id} value={q.id}>{q.label.substring(0, 55)}…</option>)}
+                          </optgroup>
+                        ))}
+                      </select>
+                      <div style={{ display: "flex", gap: 6 }}>
+                        <button onClick={() => confirmSuggestion(idx)} style={{ flex: 1, padding: "7px", background: "#2d7a2d", color: "white", border: "none", borderRadius: 6, fontSize: 12, cursor: "pointer", fontWeight: 600 }}>✅ Confirmar</button>
+                        <button onClick={() => setSuggestions(prev => prev.filter((_, i) => i !== idx))} style={{ padding: "7px 10px", background: "#f0f0f0", border: "none", borderRadius: 6, fontSize: 12, cursor: "pointer" }}>🗑</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div style={{ flex: 1, minWidth: 260 }}>
+              <div style={{ background: "white", borderRadius: 10, padding: 14 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+                  <h3 style={{ margin: 0, fontSize: 14, color: "#1e3a5f" }}>📄 Guión de la entrevista</h3>
+                  <button onClick={() => setShowExport(true)} style={{ padding: "6px 11px", background: "#2d7a2d", color: "white", border: "none", borderRadius: 6, fontSize: 11, cursor: "pointer" }}>📄 Exportar texto</button>
+                </div>
+                {SECTIONS.map(s => (
+                  <div key={s.title} style={{ marginBottom: 8, border: "1px solid #e5e9f0", borderRadius: 8, overflow: "hidden" }}>
+                    <div onClick={() => toggleSection(s.title)} style={{ background: "#f0f4fa", padding: "9px 13px", cursor: "pointer", display: "flex", justifyContent: "space-between" }}>
+                      <span style={{ fontWeight: 700, fontSize: 11, color: "#1e3a5f", textTransform: "uppercase" }}>{s.title}</span>
+                      <span style={{ fontSize: 11, color: "#5a7fa8" }}>{s.questions.filter(q => answers[q.id]?.trim()).length}/{s.questions.length} {expandedSections[s.title] ? "▲" : "▼"}</span>
+                    </div>
+                    {expandedSections[s.title] && (
+                      <div style={{ padding: "8px 13px 12px" }}>
+                        {s.questions.map(q => (
+                          <div key={q.id} style={{ marginBottom: 10 }}>
+                            <div style={{ fontSize: 11, color: "#444", fontWeight: 500, marginBottom: 3 }}>{q.label}</div>
+                            <textarea value={answers[q.id] || ""} onChange={e => setAnswers(prev => ({ ...prev, [q.id]: e.target.value }))}
+                              placeholder="Sin respuesta..." rows={2}
+                              style={{ width: "100%", padding: "6px 8px", border: answers[q.id] ? "1px solid #a3c97a" : "1px solid #e0e0e0", borderRadius: 5, fontSize: 12, resize: "vertical", background: answers[q.id] ? "#f6fff0" : "#fafafa" }} />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {showExport && (
+            <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+              <div style={{ background: "white", borderRadius: 12, padding: 20, width: "100%", maxWidth: 600, maxHeight: "80vh", display: "flex", flexDirection: "column" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                  <h3 style={{ margin: 0, fontSize: 15, color: "#1e3a5f" }}>📄 Exportar entrevista</h3>
+                  <button onClick={() => setShowExport(false)} style={{ background: "none", border: "none", fontSize: 18, cursor: "pointer", color: "#888" }}>✕</button>
+                </div>
+                <p style={{ fontSize: 12, color: "#666", margin: "0 0 10px" }}>Pulsa "Copiar todo" y pégalo donde necesites.</p>
+                <div ref={exportRef} style={{ flex: 1, minHeight: 300, padding: 10, border: "1px solid #ddd", borderRadius: 8, fontSize: 12, overflowY: "auto", background: "white", lineHeight: 1.6 }}
+                  dangerouslySetInnerHTML={{ __html: buildHTML() }} />
+                <button
+                  onClick={() => {
+                    const el = exportRef.current;
+                    const sel = window.getSelection();
+                    const range = document.createRange();
+                    range.selectNodeContents(el);
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                    try { document.execCommand("copy"); sel.removeAllRanges(); alert("¡Copiado! Pégalo en Word con Ctrl+V."); }
+                    catch { alert("Selecciona el texto manualmente y copia con Ctrl+C."); }
+                  }}
+                  style={{ marginTop: 10, padding: 10, background: "#1e3a5f", color: "white", border: "none", borderRadius: 7, fontSize: 13, cursor: "pointer", fontWeight: 600 }}
+                >📋 Copiar todo</button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.render(<App />, document.getElementById("root"));
+  </script>
+</body>
+</html>
